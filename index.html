@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Praktikum Form & Validasi - Pendaftaran Mahasiswa</title>
+  <style>
+    :root {
+      --primary: #5b21b6;
+      --primary-hover: #4c1d95;
+      --primary-soft: #ede9fe;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4c1d95, #6d28d9);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      box-shadow: 0 6px 20px rgba(76, 29, 149, 0.15);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .req {
+      color: var(--error);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    input.invalid,
+    select.invalid {
+      border-color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    input.valid,
+    select.valid {
+      border-color: #16a34a;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      padding-top: 4px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      color: var(--error);
+      font-size: 0.8rem;
+      margin-top: 4px;
+      min-height: 18px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 3px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .alert-success {
+      background-color: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #86efac;
+      display: block;
+    }
+
+    .alert-error {
+      background-color: var(--error-bg);
+      color: var(--error);
+      border: 1px solid #fca5a5;
+      display: block;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 0.9rem;
+    }
+
+    .btn-delete {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .btn-delete:hover {
+      background-color: #fecaca;
+    }
+
+    /* Modal Konfirmasi */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: var(--radius);
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .summary-list {
+      list-style: none;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    .summary-list li {
+      padding: 4px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .summary-list li:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Form Pendaftaran Mahasiswa</h1>
+      <p>Praktikum Pemrograman Web — HTML5, CSS3 & Validasi JavaScript</p>
+    </header>
+
+    <div class="grid-layout">
+      <!-- Kolom Kiri: Form -->
+      <section class="card">
+        <h2>Formulir Pendaftaran</h2>
+        <div id="statusAlert" class="alert-box" role="alert"></div>
+
+        <form id="formPendaftaran" action="proses.php" method="post" novalidate>
+          <div class="form-group">
+            <label for="nama" class="field-label">Nama Lengkap <span class="req">*</span></label>
+            <input type="text" id="nama" name="nama" placeholder="Contoh: Budi Santoso" required minlength="3" />
+            <div class="error-msg" id="err-nama"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="nim" class="field-label">NIM (10 Digit) <span class="req">*</span></label>
+            <input type="text" id="nim" name="nim" placeholder="Contoh: 2026010001" maxlength="10" pattern="\d{10}" required />
+            <div class="hint">Harus 10 digit angka.</div>
+            <div class="error-msg" id="err-nim"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="field-label">Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="nama@email.com" required />
+            <div class="error-msg" id="err-email"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="telepon" class="field-label">Nomor Telepon / HP <span class="req">*</span></label>
+            <input type="tel" id="telepon" name="telepon" placeholder="Contoh: 081234567890" required />
+            <div class="hint">Format angka 10–14 digit (diawali 08 atau +62/62).</div>
+            <div class="error-msg" id="err-telepon"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="tglLahir" class="field-label">Tanggal Lahir <span class="req">*</span></label>
+            <input type="date" id="tglLahir" name="tgl_lahir" required />
+            <div class="hint">Usia minimal 17 tahun.</div>
+            <div class="error-msg" id="err-tglLahir"></div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">Jenis Kelamin <span class="req">*</span></span>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="jenis_kelamin" value="Laki-laki" /> Laki-laki
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="jenis_kelamin" value="Perempuan" /> Perempuan
+              </label>
+            </div>
+            <div class="error-msg" id="err-jk"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="prodi" class="field-label">Program Studi <span class="req">*</span></label>
+            <select id="prodi" name="prodi" required>
+              <option value="">-- Pilih Program Studi --</option>
+              <option value="Sistem dan Teknologi Informasi">Sistem dan Teknologi Informasi (STI)</option>
+              <option value="Teknik Informatika">Teknik Informatika</option>
+              <option value="Sistem Informasi">Sistem Informasi</option>
+              <option value="Bisnis Digital">Bisnis Digital</option>
+            </select>
+            <div class="error-msg" id="err-prodi"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="field-label">Password <span class="req">*</span></label>
+            <input type="password" id="password" name="password" placeholder="Minimal 8 karakter" minlength="8" required />
+            <div class="error-msg" id="err-password"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="konfirmasiPassword" class="field-label">Konfirmasi Password <span class="req">*</span></label>
+            <input type="password" id="konfirmasiPassword" name="konfirmasi_password" placeholder="Ulangi password" minlength="8" required />
+            <div class="error-msg" id="err-konfirmasi"></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">Daftar</button>
+            <button type="reset" id="btnReset" class="btn-secondary">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Kolom Kanan: Tabel Data Terdaftar -->
+      <section class="card">
+        <h2>Data Mahasiswa Terdaftar</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIM</th>
+                <th>Nama</th>
+                <th>Prodi</th>
+                <th>Usia</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelMahasiswa">
+              <tr>
+                <td colspan="6" class="empty-state">Belum ada data mahasiswa yang terdaftar.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Sebelum Submit -->
+  <div id="modalKonfirmasi" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <h3>Konfirmasi Data Pendaftaran</h3>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 12px;">
+        Periksa kembali data berikut sebelum disimpan:
+      </p>
+      <ul id="ringkasanData" class="summary-list"></ul>
+      <div class="btn-row" style="margin-top: 0;">
+        <button type="button" id="btnBatalModal" class="btn-secondary" style="flex: 1;">Kembali Edit</button>
+        <button type="button" id="btnKonfirmasiSimpan" class="btn-primary">Ya, Simpan Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("formPendaftaran");
+    const statusAlert = document.getElementById("statusAlert");
+    const tabelBody = document.getElementById("tabelMahasiswa");
+    const modal = document.getElementById("modalKonfirmasi");
+    const ringkasanData = document.getElementById("ringkasanData");
+    const btnBatalModal = document.getElementById("btnBatalModal");
+    const btnKonfirmasiSimpan = document.getElementById("btnKonfirmasiSimpan");
+    const btnReset = document.getElementById("btnReset");
+
+    let dataMahasiswa = [];
+    let pendingPayload = null;
+
+    function hitungUsia(tanggalLahirStr) {
+      const lahir = new Date(tanggalLahirStr);
+      const hariIni = new Date();
+      let usia = hariIni.getFullYear() - lahir.getFullYear();
+      const selisihBulan = hariIni.getMonth() - lahir.getMonth();
+      if (selisihBulan < 0 || (selisihBulan === 0 && hariIni.getDate() < lahir.getDate())) {
+        usia--;
+      }
+      return usia;
+    }
+
+    function setError(inputEl, errorElId, message) {
+      const errorEl = document.getElementById(errorElId);
+      errorEl.textContent = message;
+      if (inputEl) {
+        inputEl.classList.remove("valid");
+        inputEl.classList.add("invalid");
+      }
+    }
+
+    function clearError(inputEl, errorElId) {
+      const errorEl = document.getElementById(errorElId);
+      errorEl.textContent = "";
+      if (inputEl) {
+        inputEl.classList.remove("invalid");
+        inputEl.classList.add("valid");
+      }
+    }
+
+    function validasiForm() {
+      let valid = true;
+
+      const namaInput = document.getElementById("nama");
+      const nimInput = document.getElementById("nim");
+      const emailInput = document.getElementById("email");
+      const telInput = document.getElementById("telepon");
+      const tglInput = document.getElementById("tglLahir");
+      const jkChecked = document.querySelector('input[name="jenis_kelamin"]:checked');
+      const prodiInput = document.getElementById("prodi");
+      const passInput = document.getElementById("password");
+      const konfInput = document.getElementById("konfirmasiPassword");
+
+      const nama = namaInput.value.trim();
+      const nim = nimInput.value.trim();
+      const email = emailInput.value.trim();
+      const telepon = telInput.value.trim().replace(/[\s-]/g, "");
+      const tglLahir = tglInput.value;
+      const prodi = prodiInput.value;
+      const password = passInput.value;
+      const konfirmasi = konfInput.value;
+
+      // 1. Nama
+      if (nama === "") {
+        setError(namaInput, "err-nama", "Nama lengkap wajib diisi.");
+        valid = false;
+      } else if (nama.length < 3) {
+        setError(namaInput, "err-nama", "Nama lengkap minimal 3 karakter.");
+        valid = false;
+      } else {
+        clearError(namaInput, "err-nama");
+      }
+
+      // 2. NIM (10 digit angka & unik)
+      const nimDuplikat = dataMahasiswa.some((m) => m.nim === nim);
+      if (!/^\d{10}$/.test(nim)) {
+        setError(nimInput, "err-nim", "NIM harus terdiri dari tepat 10 digit angka.");
+        valid = false;
+      } else if (nimDuplikat) {
+        setError(nimInput, "err-nim", "NIM ini sudah terdaftar pada tabel.");
+        valid = false;
+      } else {
+        clearError(nimInput, "err-nim");
+      }
+
+      // 3. Email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (email === "" || !emailRegex.test(email)) {
+        setError(emailInput, "err-email", "Masukkan alamat email yang valid.");
+        valid = false;
+      } else {
+        clearError(emailInput, "err-email");
+      }
+
+      // 4. Nomor Telepon (Indonesia: 08... atau +628... / 628...)
+      const telRegex = /^(?:\+62|62|0)8[1-9][0-9]{7,11}$/;
+      if (!telRegex.test(telepon)) {
+        setError(telInput, "err-telepon", "Nomor HP tidak valid (contoh: 081234567890 atau +6281234567890).");
+        valid = false;
+      } else {
+        clearError(telInput, "err-telepon");
+      }
+
+      // 5. Tanggal Lahir & Usia Minimal 17 Tahun
+      if (!tglLahir) {
+        setError(tglInput, "err-tglLahir", "Tanggal lahir wajib diisi.");
+        valid = false;
+      } else {
+        const usia = hitungUsia(tglLahir);
+        if (usia < 17) {
+          setError(tglInput, "err-tglLahir", `Usia minimal 17 tahun (usia saat ini: ${usia} tahun).`);
+          valid = false;
+        } else {
+          clearError(tglInput, "err-tglLahir");
+        }
+      }
+
+      // 6. Jenis Kelamin
+      if (!jkChecked) {
+        setError(null, "err-jk", "Pilih salah satu jenis kelamin.");
+        valid = false;
+      } else {
+        clearError(null, "err-jk");
+      }
+
+      // 7. Program Studi
+      if (!prodi) {
+        setError(prodiInput, "err-prodi", "Program studi wajib dipilih.");
+        valid = false;
+      } else {
+        clearError(prodiInput, "err-prodi");
+      }
+
+      // 8. Password
+      if (password.length < 8) {
+        setError(passInput, "err-password", "Password minimal 8 karakter.");
+        valid = false;
+      } else {
+        clearError(passInput, "err-password");
+      }
+
+      // 9. Konfirmasi Password
+      if (konfirmasi === "" || password !== konfirmasi) {
+        setError(konfInput, "err-konfirmasi", "Konfirmasi password harus sama dengan password.");
+        valid = false;
+      } else {
+        clearError(konfInput, "err-konfirmasi");
+      }
+
+      if (!valid) {
+        return null;
+      }
+
+      return {
+        nama,
+        nim,
+        email,
+        telepon,
+        tglLahir,
+        usia: hitungUsia(tglLahir),
+        jenisKelamin: jkChecked.value,
+        prodi
+      };
+    }
+
+    function bukaModalKonfirmasi(payload) {
+      pendingPayload = payload;
+      ringkasanData.innerHTML = `
+        <li><strong>Nama:</strong> ${payload.nama}</li>
+        <li><strong>NIM:</strong> ${payload.nim}</li>
+        <li><strong>Email:</strong> ${payload.email}</li>
+        <li><strong>Telepon:</strong> ${payload.telepon}</li>
+        <li><strong>Tanggal Lahir:</strong> ${payload.tglLahir} (${payload.usia} th)</li>
+        <li><strong>Jenis Kelamin:</strong> ${payload.jenisKelamin}</li>
+        <li><strong>Program Studi:</strong> ${payload.prodi}</li>
+      `;
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function tutupModalKonfirmasi() {
+      modal.classList.remove("show");
+      modal.setAttribute("aria-hidden", "true");
+      pendingPayload = null;
+    }
+
+    function renderTabel() {
+      if (dataMahasiswa.length === 0) {
+        tabelBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">Belum ada data mahasiswa yang terdaftar.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tabelBody.innerHTML = dataMahasiswa
+        .map(
+          (mhs, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${mhs.nim}</td>
+            <td>${mhs.nama}</td>
+            <td>${mhs.prodi}</td>
+            <td>${mhs.usia} th</td>
+            <td>
+              <button type="button" class="btn-delete" onclick="hapusMahasiswa('${mhs.nim}')">Hapus</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    window.hapusMahasiswa = function (nim) {
+      dataMahasiswa = dataMahasiswa.filter((mhs) => mhs.nim !== nim);
+      renderTabel();
+    };
+
+    function resetTampilanForm() {
+      form.reset();
+      document.querySelectorAll(".error-msg").forEach((el) => (el.textContent = ""));
+      document.querySelectorAll("input, select").forEach((el) => {
+        el.classList.remove("valid", "invalid");
+      });
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      statusAlert.className = "alert-box";
+      statusAlert.textContent = "";
+
+      const hasilValidasi = validasiForm();
+      if (!hasilValidasi) {
+        statusAlert.className = "alert-box alert-error";
+        statusAlert.textContent = "Validasi gagal. Silakan periksa kembali kolom yang ditandai merah.";
+        return;
+      }
+
+      bukaModalKonfirmasi(hasilValidasi);
+    });
+
+    btnBatalModal.addEventListener("click", tutupModalKonfirmasi);
+
+    btnKonfirmasiSimpan.addEventListener("click", function () {
+      if (!pendingPayload) return;
+      dataMahasiswa.push(pendingPayload);
+      renderTabel();
+      tutupModalKonfirmasi();
+      resetTampilanForm();
+
+      statusAlert.className = "alert-box alert-success";
+      statusAlert.textContent = `Pendaftaran atas nama "${pendingPayload ? pendingPayload.nama : "mahasiswa"}" berhasil divalidasi dan ditambahkan ke tabel.`;
+    });
+
+    btnReset.addEventListener("click", function (e) {
+      e.preventDefault();
+      resetTampilanForm();
+      statusAlert.className = "alert-box";
+      statusAlert.textContent = "";
+    });
+  </script>
+</body>
+</html>
